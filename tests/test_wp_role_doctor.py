@@ -93,6 +93,27 @@ def findings_for(findings, rule, subject=None):
             and (subject is None or item.subject == subject)]
 
 
+class TestCapabilitySeparators(unittest.TestCase):
+    def test_comma_and_semicolon_lists_parse_the_same(self):
+        text = (HEADER
+                + row("comma_role", caps='"read,edit_posts"')
+                + row("semicolon_role", caps="read;edit_posts"))
+        roles, _ = wrd.parse_csv(io.StringIO(text))
+        caps = {r["slug"]: r["capabilities"] for r in roles}
+        self.assertEqual(caps["comma_role"], {"read", "edit_posts"})
+        self.assertEqual(caps["semicolon_role"], {"read", "edit_posts"})
+
+    def test_mixed_separators_split_on_both(self):
+        self.assertEqual(
+            wrd.parse_capabilities("read, edit_posts;upload_files"),
+            {"read", "edit_posts", "upload_files"})
+
+    def test_comma_list_is_lowercased_stripped_and_deduplicated(self):
+        self.assertEqual(
+            wrd.parse_capabilities(" Read ,read,, EDIT_POSTS "),
+            {"read", "edit_posts"})
+
+
 class TestBuiltinDefaults(unittest.TestCase):
     """The baked-in core default sets match WordPress 7.1.5."""
 

@@ -2,10 +2,10 @@
 
 Reads a WordPress roles CSV export (one row per role:
 role slug, display name, user count, capabilities as a
-semicolon-separated list, custom flag yes or no, created
-date, last modified date) and audits it for the role
-problems that WordPress hardening guides and role
-editor plugin docs flag: custom roles holding a
+semicolon- or comma-separated list, custom flag yes or
+no, created date, last modified date) and audits it
+for the role problems that WordPress hardening guides
+and role editor plugin docs flag: custom roles holding a
 dangerous capability, built-in roles drifted from the
 WordPress core default capability sets, roles with
 zero users, roles with no capabilities at all,
@@ -150,8 +150,8 @@ and CHANGELOG:
 * Capability names are lowercased, stripped, and
   deduplicated, so "Read; read" counts as one
   capability. The capabilities column is a
-  semicolon-separated list; an empty list means the
-  role grants nothing.
+  semicolon- or comma-separated list; an empty
+  list means the role grants nothing.
 * --as-of is the audit reference time. A date-only
   value means midnight UTC at the start of that
   day, so use the day after your last export date,
@@ -385,14 +385,17 @@ def normalize_display_name(name):
 
 
 def parse_capabilities(text):
-    """Parse a semicolon-separated capability list.
+    """Parse a semicolon- or comma-separated capability list.
 
-    Names are lowercased, stripped, and deduplicated,
-    so "Read; read" counts as one capability. An empty
-    string means the role grants nothing.
+    Both separators are accepted, alone or mixed in one
+    cell, so "read;edit_posts" and "read,edit_posts" parse
+    the same. Names are lowercased, stripped, and
+    deduplicated, so "Read; read" counts as one
+    capability. An empty string means the role grants
+    nothing.
     """
     caps = set()
-    for part in text.split(";"):
+    for part in text.replace(",", ";").split(";"):
         cap = part.strip().lower()
         if cap:
             caps.add(cap)

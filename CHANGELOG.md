@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The capabilities column accepts commas as well as
+  semicolons, alone or mixed in one cell (#4).
+
 ## 1.0.0 - 2026-12-08
 
 Initial release.

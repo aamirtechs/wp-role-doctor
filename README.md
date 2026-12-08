@@ -67,8 +67,11 @@ is handled. Only `role` and `capabilities` are
 required; the other columns are optional, and the
 checks that need a missing column are skipped.
 
-The `capabilities` column is a semicolon-separated
-list, such as `read;edit_posts;upload_files`. Names
+The `capabilities` column is a semicolon- or
+comma-separated list, such as
+`read;edit_posts;upload_files` or
+`"read,edit_posts,upload_files"` (quote the cell when
+it uses commas). A cell may mix both separators. Names
 are lowercased, stripped, and deduplicated, so
 `Read; read` counts as one capability. An empty
 list means the role grants nothing.
@@ -424,8 +427,8 @@ no error was found; 1 means `--check` found an error
 * Capability names are lowercased, stripped, and
   deduplicated, so "Read; read" counts as one
   capability. The capabilities column is a
-  semicolon-separated list; an empty list means the
-  role grants nothing.
+  semicolon- or comma-separated list; an empty
+  list means the role grants nothing.
 * --as-of is the audit reference time. A date-only
   value means midnight UTC at the start of that
   day, so use the day after your last export date,
